@@ -215,7 +215,7 @@ function render(){
   const brandSub = esc(state.school.name) + ' · ' + esc(state.school.term);
   let topbar = `
     <div class="topbar">
-      <div class="brand">SchoolNet<span>${brandSub}</span></div>
+      <div class="brand"><img src="assets/schoolnet-mark-192.png" alt="" class="brand-mark"> <span class="brand-copy">SchoolNet<span>${brandSub}</span></span></div>
       <div class="spacer"></div>
       ${ u
         ? `<span class="pill" style="background:rgba(255,255,255,.2);color:#fff;">${esc(u.name)} — ${esc(u.role[0].toUpperCase()+u.role.slice(1))}</span>
@@ -255,50 +255,38 @@ function publicView(page){
 function publicHomeView(){
   const pub = visibleAnnouncements(null);
   const avg = ratingAvg('overall');
+  const roles = [
+    ['admin','Administrator','Manage the school workspace','◎'],
+    ['teacher','Teacher','Classes, assignments & attendance','✎'],
+    ['student','Student','Timetable, learning & support','▣'],
+    ...(state.modules.gc ? [['counselor','Counselor','Confidential student support','♡']] : []),
+    ['general','General user','School updates & community voice','◉']
+  ];
   return `
-    <div class="grid mt">
-      <div class="card" style="flex:1;">
-        <h2>${esc(state.school.name)}</h2>
-        <p class="muted">${esc(state.school.location)}</p>
-        <p class="muted">${esc(state.school.term)}</p>
-        <p class="mt"><em>${esc(state.school.motto)}</em></p>
-        <p class="mt">SchoolNet connects our school community — students, teachers, parents and
-        visitors — through one shared workspace for announcements, assignments, feedback
-        and support.</p>
+    <section class="welcome-hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR SCHOOL, IN SYNC</span>
+        <h1>A brighter way to<br><em>learn together.</em></h1>
+        <p>${esc(state.school.name)} brings students, teachers and families closer to the moments that matter.</p>
+        <div class="hero-actions"><button class="btn primary" data-nav="register">Get started <span aria-hidden="true">→</span></button><button class="btn hero-secondary" data-nav="login">Sign in</button></div>
+        <div class="hero-trust"><span>✦</span> One connected school community <span class="trust-sep">·</span> Thoughtfully made for learning</div>
       </div>
-      <div class="card" style="flex:1;">
-        <h2>Community Rating</h2>
-        <div class="row" style="align-items:flex-end;">
-          <div class="rate-avg">${avg.toFixed(1)}</div>
-          <div><div class="stars">${star(avg)}</div>
-          <div class="muted">Based on ${ratingCount()} community reviews</div></div>
-        </div>
-        ${ratingCatRow('Communication','communication')}
-        ${ratingCatRow('Teaching & Support','teaching')}
-        ${ratingCatRow('School Environment','environment')}
-        <hr class="hr">
-        <h3>Recent public feedback</h3>
-        ${state.ratings.slice(-4).reverse().map(r => `
-          <div class="list-item"><div class="grow">
-            <b>${esc(r.feedback)}</b>
-            <div class="muted">${esc(r.role)} · ${niceDate(r.date)} · Overall ${r.overall}/5</div>
-          </div></div>`).join('') || '<div class="empty">No ratings yet.</div>'}
+      <div class="hero-art" role="img" aria-label="Illustration of a connected school community"><div class="hero-art-shade"></div><div class="hero-art-caption"><span class="live-dot"></span> A community that grows together</div></div>
+    </section>
+    <section class="role-section">
+      <div class="section-heading"><div><span class="eyebrow">STEP INTO YOUR SPACE</span><h2>Choose a demo portal</h2></div><span class="muted">Explore with a single tap</span></div>
+      <div class="role-grid">${roles.map((r,i)=>`<button class="role-card role-tone-${i%5}" data-demo-role="${r[0]}"><span class="role-icon">${r[3]}</span><span class="role-text"><b>${r[1]}</b><small>${r[2]}</small></span><span class="role-arrow" aria-hidden="true">↗</span></button>`).join('')}</div>
+      <p class="demo-hint">Demo access is preloaded on this device. Changes are saved locally and can be restored from Administrator → Settings.</p>
+    </section>
+    <div class="grid mt public-details">
+      <div class="card rating-card"><div class="eyebrow">COMMUNITY VOICE</div><h2>Good schools listen.</h2><div class="rating-highlight"><div class="rate-avg">${avg.toFixed(1)}</div><div><div class="stars">${star(avg)}</div><div class="muted">${ratingCount()} community reviews</div></div></div>
+        ${ratingCatRow('Communication','communication')}${ratingCatRow('Teaching & Support','teaching')}${ratingCatRow('School Environment','environment')}
+        <h3 class="mt">Recent feedback</h3>${state.ratings.slice(-3).reverse().map(r=>`<div class="feedback-quote"><b>“${esc(r.feedback)}”</b><small>${esc(r.role)} · ${niceDate(r.date)}</small></div>`).join('')||'<div class="empty">No ratings yet.</div>'}
       </div>
-    </div>
-    <div class="card mt">
-      <h2>Public Announcements</h2>
-      ${pub.map(a => `
-        <div class="list-item"><div class="grow">
-          <h4>${esc(a.title)}</h4><p>${esc(a.body)}</p>
-          <div class="muted mt">Published ${niceDate(a.date)}</div>
-        </div></div>`).join('') || '<div class="empty">No public announcements yet.</div>'}
-    </div>
-    <div class="row mt" style="justify-content:center;">
-      <button class="btn primary" data-nav="register">Join SchoolNet</button>
-      <button class="btn" data-nav="login">Sign in</button>
-      <button class="btn" data-action="visitor-login">Continue as General Visitor</button>
+      <div class="card announcements-card"><div class="eyebrow">FROM THE SCHOOL</div><h2>Latest announcements</h2>${pub.map(a=>`<div class="list-item"><div class="grow"><h4>${esc(a.title)}</h4><p>${esc(a.body)}</p><div class="muted mt">Published ${niceDate(a.date)}</div></div></div>`).join('')||'<div class="empty">No public announcements yet.</div>'}<button class="btn" data-action="visitor-login">Explore as a visitor</button></div>
     </div>`;
 }
+
 function ratingCatRow(label, key){
   const v = ratingAvg(key);
   return `<div style="margin-top:8px;">
@@ -1038,6 +1026,8 @@ document.addEventListener('click', e => {
     go(u.role === 'teacher' ? 't-messages' : 's-messages', { with: thread.dataset.openThread });
     return;
   }
+  const demo = e.target.closest('[data-demo-role]');
+  if(demo){ const role=demo.dataset.demoRole; const email={admin:'admin@schoolnet.app',teacher:'teacher@schoolnet.app',student:'student@schoolnet.app',counselor:'counselor@schoolnet.app',general:'general@schoolnet.app'}[role]; const account=state.users.find(x=>x.email===email&&x.status==='active'); if(account){session=account.id;localStorage.setItem(SES_KEY,account.id);view={page:homeFor(account.role),params:{}};render();} else toast('This demo role is currently unavailable.'); return; }
   const btn = e.target.closest('[data-action]');
   if(!btn) return;
   const a = btn.dataset.action, id = btn.dataset.id;

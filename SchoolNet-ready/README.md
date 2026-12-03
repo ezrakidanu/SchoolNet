@@ -2,6 +2,8 @@
 
 SchoolNet is a client-side school community workspace with separate Administrator, Teacher, Student, Guidance & Counseling, and General User portals. It uses browser `localStorage` and does not include a server or database; the demo accounts and school data are therefore intended for evaluation, not production use with real student records.
 
+The welcome screen includes a one-tap demo portal chooser for each available role, with the optional Counselor entry shown only while Guidance & Counseling is enabled. The mobile-first visual system and custom SchoolNet artwork are bundled locally; no external images or fonts are required at runtime.
+
 ## Run locally
 
 Open `index.html` in a browser, or serve this folder over HTTP:
@@ -38,14 +40,14 @@ New registrations are pending until an Administrator approves them. Ratings are 
 
 Push the repository to GitHub on `main` or `master`, or manually run **Build SchoolNet Android APK** from the Actions tab. The workflow installs pinned Capacitor dependencies, creates the Android wrapper if it is not already committed, syncs the web app, builds a **debug APK**, and uploads it as the `SchoolNet-APK` artifact.
 
-To build locally after installing Node.js 20+ and Java 21:
+To build locally after installing Node.js 20+, Java 21, Python 3, and Pillow:
 
 ```sh
 npm ci
 npm run android:debug
 ```
 
-`capacitor.config.json` intentionally keeps `webDir: "."` for the requested root layout. The build helper stages just the app entry files into `www/` and temporarily switches the config during sync, because Capacitor rejects `webDir: "."`; it restores the root config after the build. The client-only app stores data on the device/browser and does not sync between users or devices.
+`capacitor.config.json` intentionally keeps `webDir: "."` for the requested root layout. The build helper stages the app entry files and local art into `www/` and temporarily switches the config during sync, because Capacitor rejects `webDir: "."`; it restores the root config after the build. The Android resource helper derives legacy and adaptive launcher icons and portrait/landscape launch screens from the source artwork on every build. The client-only app stores data on the device/browser and does not sync between users or devices.
 
 ## Project files
 
@@ -55,4 +57,6 @@ npm run android:debug
 - `capacitor.config.json` — Capacitor app identity and root web directory
 - `package.json` / `package-lock.json` — pinned Capacitor dependencies
 - `scripts/build-android.sh` — stages web files and builds the Android wrapper
+- `scripts/prepare-android-assets.py` — generates native launcher and launch-screen assets
+- `assets/` — original SchoolNet mark and local school-community hero media
 - `.github/workflows/build-apk.yml` — automated debug APK build
