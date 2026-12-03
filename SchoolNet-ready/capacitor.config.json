@@ -1,0 +1,6 @@
+{
+  "appId": "com.schoolnet.app",
+  "appName": "SchoolNet",
+  "webDir": ".",
+  "bundledWebRuntime": false
+}

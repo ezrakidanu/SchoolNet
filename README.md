@@ -171,3 +171,7 @@ The 10 regression tests use temporary databases and test-only credentials. They 
 This is a functional MVP, **not production-ready school security**. Add individual verified staff accounts with per-profile ownership, private community membership, moderation, audit logs, rate limiting, durable managed storage, monitoring, backups, and privacy/legal review before handling actual student data. The local shared key is only a lightweight editorial gate.
 
 The app intentionally does not implement direct messaging, file uploads, student records, emergency alerts, or production push notifications. The notification button shows recent announcements within the app; it does not send messages externally. Image-source notes are in `ASSETS.md`.
+
+## Capacitor Android app
+
+A separate client-only five-role SchoolNet workspace is maintained in [`SchoolNet-ready/`](SchoolNet-ready/README.md). It does not replace or share data with this Flask announcement MVP. The root GitHub Actions workflow `.github/workflows/build-apk.yml` builds its Android debug APK when the subproject or workflow changes on `main`/`master`, or when manually dispatched.

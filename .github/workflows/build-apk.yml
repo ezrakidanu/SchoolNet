@@ -1,0 +1,47 @@
+name: Build SchoolNet Android APK
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'SchoolNet-ready/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: SchoolNet-ready/package-lock.json
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies
+        working-directory: SchoolNet-ready
+        run: npm ci
+
+      - name: Build Debug APK
+        working-directory: SchoolNet-ready
+        run: npm run android:debug
+
+      - name: Upload SchoolNet APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolNet-APK
+          path: SchoolNet-ready/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
